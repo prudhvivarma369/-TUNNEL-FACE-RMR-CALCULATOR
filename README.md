@@ -57,8 +57,8 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 
-    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    input, select {
+    label.field-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], input[type="password"], input[type="date"], select {
       width: 100%;
       padding: 9px 10px;
       border: 1px solid var(--border);
@@ -96,6 +96,31 @@
       display: none;
       box-shadow: 0 4px 8px rgba(0,0,0,0.12);
     }
+
+    /* Native accessible file inputs styled as buttons for APK/WebView compatibility */
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+    .btn-label {
+      display: inline-block;
+      border-radius: 7px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      user-select: none;
+    }
+    .btn-label:active { background: #e2e8f0; }
 
     .badge {
       background: var(--primary-light);
@@ -170,7 +195,7 @@
 
   <!-- API Key Setup -->
   <div class="setup-box no-print">
-    <label for="apiKey">Gemini API Key (Saved locally on your device for AI photo analysis)</label>
+    <label class="field-label" for="apiKey">Gemini API Key (Saved locally on your device for AI photo analysis)</label>
     <div class="key-row">
       <input type="password" id="apiKey" placeholder="Paste Gemini API Key (AIzaSy...)" oninput="saveApiKey()" />
       <button type="button" class="btn-outline" style="white-space:nowrap; padding:9px 12px;" onclick="toggleKeyVisibility()">Show</button>
@@ -182,12 +207,21 @@
     <h2>1. Capture / Upload Tunnel Face Photo</h2>
     <div class="preview-container">
       <div id="uploadPrompt" style="color:var(--muted); font-size:0.9rem;">
-        Take a clear photo of the excavated tunnel face or upload an existing site photo
+        Select a photo from your gallery/files or capture directly with your camera
       </div>
       <img id="imagePreview" alt="Tunnel Face Preview" />
-      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-        <input type="file" id="imageInput" accept="image/*" capture="environment" style="display:none;" onchange="handleImageUpload(event)" />
-        <button type="button" class="btn-outline" onclick="document.getElementById('imageInput').click()">Take Photo / Choose Image</button>
+      <div id="fileInfo" style="font-size:0.78rem; color:var(--muted); display:none;"></div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; position:relative;">
+        <!-- Option A: Direct Camera Capture -->
+        <input type="file" id="cameraInput" class="file-input-hidden" accept="image/*" capture="environment" onchange="handleImageUpload(event)" />
+        <label for="cameraInput" class="btn-label">Take Camera Photo</label>
+
+        <!-- Option B: Gallery / File Picker (no capture attribute so gallery always opens) -->
+        <input type="file" id="galleryInput" class="file-input-hidden" accept="image/jpeg,image/png,image/webp,image/*" onchange="handleImageUpload(event)" />
+        <label for="galleryInput" class="btn-label">Upload from Gallery / Files</label>
+
+        <!-- Run AI Analysis -->
         <button type="button" class="btn-ai" id="analyzeBtn" onclick="analyzeTunnelFace()" disabled>Analyze Face &amp; Compute RMR</button>
       </div>
     </div>
@@ -197,135 +231,4 @@
   <!-- Project & Face Metadata -->
   <div class="card">
     <h2>2. Project &amp; Chainage Details</h2>
-    <div class="grid-3">
-      <div>
-        <label>Project / Section</label>
-        <input type="text" id="project" placeholder="e.g., KK Doubling (SLPM–BGHU)" />
-      </div>
-      <div>
-        <label>Tunnel No. / Heading</label>
-        <input type="text" id="tunnelId" placeholder="e.g., T-13 / P1 Heading" />
-      </div>
-      <div>
-        <label>Chainage (Km / m)</label>
-        <input type="text" id="chainage" placeholder="e.g., 5+949.066" />
-      </div>
-      <div>
-        <label>Date</label>
-        <input type="date" id="logDate" />
-      </div>
-      <div>
-        <label>Lithology / Rock Type</label>
-        <input type="text" id="rockType" placeholder="e.g., Khondalite / Charnockite" />
-      </div>
-      <div>
-        <label>Engineer / Geologist</label>
-        <input type="text" id="engineer" placeholder="Name &amp; Designation" />
-      </div>
-    </div>
-  </div>
-
-  <!-- Basic RMR Parameters -->
-  <div class="card">
-    <h2>3. Basic RMR Parameters <span class="badge" id="basicBadge">Basic RMR: 57</span></h2>
-    <div class="grid-2">
-      <div>
-        <label>A1. UCS / Point Load Strength (Verify manually)</label>
-        <select id="ucs" onchange="calculateRMR()">
-          <option value="15">&gt; 250 MPa (Is50 &gt; 10 MPa) — [15]</option>
-          <option value="12">100 – 250 MPa (Is50 4 – 10 MPa) — [12]</option>
-          <option value="7" selected>50 – 100 MPa (Is50 2 – 4 MPa) — [7]</option>
-          <option value="4">25 – 50 MPa (Is50 1 – 2 MPa) — [4]</option>
-          <option value="2">5 – 25 MPa (Low strength) — [2]</option>
-          <option value="1">1 – 5 MPa (Very low strength) — [1]</option>
-          <option value="0">&lt; 1 MPa (Extremely weak) — [0]</option>
-        </select>
-      </div>
-
-      <div>
-        <label>A2. Drill Core Quality / Volumetric RQD (%)</label>
-        <select id="rqd" onchange="calculateRMR()">
-          <option value="20">90% – 100% — [20]</option>
-          <option value="17">75% – 90% — [17]</option>
-          <option value="13" selected>50% – 75% — [13]</option>
-          <option value="8">25% – 50% — [8]</option>
-          <option value="3">&lt; 25% — [3]</option>
-        </select>
-      </div>
-
-      <div>
-        <label>A3. Spacing of Discontinuities</label>
-        <select id="spacing" onchange="calculateRMR()">
-          <option value="20">&gt; 2 m — [20]</option>
-          <option value="15">0.6 – 2 m — [15]</option>
-          <option value="10" selected>200 – 600 mm — [10]</option>
-          <option value="8">60 – 200 mm — [8]</option>
-          <option value="5">&lt; 60 mm — [5]</option>
-        </select>
-      </div>
-
-      <div>
-        <label>A5. Groundwater Conditions (per 10 m length)</label>
-        <select id="groundwater" onchange="calculateRMR()">
-          <option value="15">Completely dry (0 L/min) — [15]</option>
-          <option value="10" selected>Damp (&lt; 10 L/min) — [10]</option>
-          <option value="7">Wet (10 – 25 L/min) — [7]</option>
-          <option value="4">Dripping (25 – 125 L/min) — [4]</option>
-          <option value="0">Flowing (&gt; 125 L/min) — [0]</option>
-        </select>
-      </div>
-    </div>
-  </div>
-
-  <!-- A4 Condition of Discontinuities -->
-  <div class="card">
-    <h2>4. Condition of Discontinuities (A4) <span class="badge" id="condBadge">Condition: 22 / 30</span></h2>
-    <div class="grid-3">
-      <div>
-        <label>Persistence (Length)</label>
-        <select id="persistence" onchange="calculateRMR()">
-          <option value="6">&lt; 1 m — [6]</option>
-          <option value="4" selected>1 – 3 m — [4]</option>
-          <option value="2">3 – 10 m — [2]</option>
-          <option value="1">10 – 20 m — [1]</option>
-          <option value="0">&gt; 20 m — [0]</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Aperture (Separation)</label>
-        <select id="aperture" onchange="calculateRMR()">
-          <option value="6">None (Tight) — [6]</option>
-          <option value="5">&lt; 0.1 mm — [5]</option>
-          <option value="4" selected>0.1 – 1.0 mm — [4]</option>
-          <option value="1">1 – 5 mm — [1]</option>
-          <option value="0">&gt; 5 mm — [0]</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Roughness</label>
-        <select id="roughness" onchange="calculateRMR()">
-          <option value="6">Very rough — [6]</option>
-          <option value="5" selected>Rough — [5]</option>
-          <option value="3">Slightly rough — [3]</option>
-          <option value="1">Smooth — [1]</option>
-          <option value="0">Slickensided — [0]</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Infilling (Gouge)</label>
-        <select id="infilling" onchange="calculateRMR()">
-          <option value="6">None — [6]</option>
-          <option value="4" selected>Hard filling &lt; 5 mm — [4]</option>
-          <option value="2">Hard filling &gt; 5 mm / Soft &lt; 5 mm — [2]</option>
-          <option value="0">Soft filling &gt; 5 mm — [0]</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Weathering</label>
-        <select id="weathering" onchange="calculateRMR()">
-          <option value="6">Unweathered — [6]</option>
-          <option value="5"
+    <div class="grid-
