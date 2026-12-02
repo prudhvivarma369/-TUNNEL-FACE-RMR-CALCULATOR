@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tunnel Face RMR AI &amp; Calculation Sheet (Bieniawski 1989)</title>
+  <title>Tunnel Face RMR Calculator — AI Photo + Manual Sheet (Bieniawski 1989)</title>
   <style>
     :root {
       --primary: #1e3a8a;
@@ -54,8 +54,7 @@
       gap: 6px;
     }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 
     label.field-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input[type="text"], input[type="password"], input[type="date"], select {
@@ -128,6 +127,24 @@
       font-size: 0.8rem;
       font-weight: 700;
     }
+    .badge-ai {
+      background: #ffedd5;
+      color: #9a3412;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .badge-manual {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
 
     .summary-box {
       display: grid;
@@ -196,102 +213,3 @@
       .no-print { display: none !important; }
       body { background: #fff; padding: 0; }
       .card { box-shadow: none; break-inside: avoid; }
-    }
-  </style>
-</head>
-<body>
-<div class="container">
-  <header>
-    <h1>Tunnel Face RMR AI &amp; Calculation Sheet</h1>
-    <p>Bieniawski (1989) / IS 13365 (Part 1) — Photo Auto-Mapping + Live Calculation Sheet</p>
-  </header>
-
-  <!-- Step 1: Gemini API Key -->
-  <div class="setup-box no-print">
-    <label class="field-label" for="apiKey">Gemini API Key (Optional — only needed for AI Photo Auto-Fill; manual sheet below always works offline)</label>
-    <div class="key-row">
-      <input type="password" id="apiKey" placeholder="Paste Gemini API Key (AIzaSy...)" oninput="saveApiKey()" />
-      <button type="button" class="btn-outline" style="white-space:nowrap; padding:9px 12px;" onclick="toggleKeyVisibility()">Show</button>
-    </div>
-  </div>
-
-  <!-- Step 2: Photo Upload & AI Scan -->
-  <div class="card no-print">
-    <h2>1. Upload / Capture Tunnel Face Photo (Auto-Fills Sheet Below)</h2>
-    <div class="upload-zone">
-      <div style="font-size:0.88rem; color:var(--muted);">
-        Select a photo from your device or camera to auto-populate the RMR Calculation Sheet below
-      </div>
-
-      <div class="picker-grid">
-        <div class="picker-box">
-          <span>Option A: Camera Capture (Mobile)</span>
-          <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handleImageUpload(event)" />
-        </div>
-        <div class="picker-box">
-          <span>Option B: Choose File / Gallery (Web &amp; Mobile)</span>
-          <input type="file" id="galleryInput" accept="image/*" onchange="handleImageUpload(event)" />
-        </div>
-      </div>
-
-      <img id="imagePreview" alt="Tunnel Face Preview" />
-      <div id="fileInfo" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px; display:none;"></div>
-
-      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-        <button type="button" class="btn-ai" id="analyzeBtn" onclick="analyzeTunnelFace()" disabled>
-          Analyze Photo &amp; Auto-Fill Sheet
-        </button>
-        <button type="button" class="btn-outline" id="clearPhotoBtn" onclick="clearPhoto()" style="display:none;">
-          Remove Photo
-        </button>
-      </div>
-    </div>
-    <div id="aiFeedback" class="status-banner"></div>
-  </div>
-
-  <!-- Step 3: Project & Chainage Metadata -->
-  <div class="card">
-    <h2>2. Project &amp; Face Metadata</h2>
-    <div class="grid-3">
-      <div>
-        <label class="field-label">Project / Section</label>
-        <input type="text" id="project" value="Kottavalasa–Koraput Doubling (SLPM–BGHU)" />
-      </div>
-      <div>
-        <label class="field-label">Tunnel No. / Heading</label>
-        <input type="text" id="tunnelId" placeholder="e.g., T-13 / P1 Heading" />
-      </div>
-      <div>
-        <label class="field-label">Chainage (Km / m)</label>
-        <input type="text" id="chainage" placeholder="e.g., 5+949.066" />
-      </div>
-      <div>
-        <label class="field-label">Date</label>
-        <input type="date" id="logDate" />
-      </div>
-      <div>
-        <label class="field-label">Lithology / Rock Type</label>
-        <input type="text" id="rockType" placeholder="e.g., Khondalite / Charnockite" />
-      </div>
-      <div>
-        <label class="field-label">Engineer / Geologist</label>
-        <input type="text" id="engineer" placeholder="Name &amp; Designation" />
-      </div>
-    </div>
-  </div>
-
-  <!-- Step 4: Full RMR Calculation Sheet -->
-  <div class="card">
-    <h2>3. RMR Calculation Sheet (Bieniawski 1989) <span class="badge" id="basicBadge">Basic RMR: 57</span></h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:26%;">Parameter</th>
-            <th>Field Observation / Input Selection</th>
-            <th style="width:85px; text-align:center;">Rating</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>A1. Strength of Intact Rock</strong><br><span style="font-size:0.76rem; color:var(--muted);">UCS or Point Load Is(
